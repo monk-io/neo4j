@@ -1,0 +1,79 @@
+namespace: neo4j
+
+db-local:
+  defines: runnable
+  inherits: neo4j/db
+  metadata:
+    name: Neo4j Local Verification
+    description: Local development and verification flavor of the Neo4j component. It disables auth and publishes non-privileged host ports so the browser endpoint can be checked from outside the deployment.
+    tags: graph,database,neo4j,local,example
+    website: https://neo4j.com/
+    publisher: monk.io
+  variables:
+    neo4j-auth:
+      type: string
+      env: NEO4J_AUTH
+      value: none
+      description: Local-only auth mode used for automated health verification; do not inherit this value for production.
+    admin-host-port:
+      type: int
+      value: 17474
+      description: Host port published for the local Neo4j HTTP browser endpoint.
+    bolt-host-port:
+      type: int
+      value: 17687
+      description: Host port published for the local Neo4j Bolt endpoint.
+    volume-root:
+      type: string
+      value: <- `${volume-path}/neo4j-local`
+      description: Durable storage root for the local verification flavor.
+  services:
+    http:
+      description: Published local Neo4j browser and HTTP API endpoint.
+      container: db
+      port: <- $admin-port
+      protocol: tcp
+      publish: true
+      host-port: <- $admin-host-port
+    bolt:
+      description: Published local Bolt endpoint for Neo4j drivers.
+      container: db
+      port: <- $db-port
+      protocol: tcp
+      publish: true
+      host-port: <- $bolt-host-port
+  checks:
+    readiness:
+      code: |
+        http-get-service("neo4j/db-local", "http", "/") get-member("status") 200 eq?
+      period: 10
+      attempts: 30
+
+db-example:
+  defines: runnable
+  inherits: neo4j/db-local
+  metadata:
+    name: Neo4j Dependency Example
+    description: Example dependency template that inherits the reusable Neo4j component and wires a concrete local Neo4j backing service for applications that need a graph database.
+    tags: graph,database,neo4j,dependency,example
+    website: https://neo4j.com/
+    publisher: monk.io
+  variables:
+    volume-root:
+      type: string
+      value: <- `${volume-path}/neo4j-example`
+      description: Durable storage root for the dependency example flavor.
+    admin-host-port:
+      type: int
+      value: 18474
+      description: Host port published for the dependency example Neo4j HTTP endpoint.
+    bolt-host-port:
+      type: int
+      value: 18687
+      description: Host port published for the dependency example Neo4j Bolt endpoint.
+  checks:
+    readiness:
+      code: |
+        http-get-service("neo4j/db-example", "http", "/") get-member("status") 200 eq?
+      period: 10
+      attempts: 30

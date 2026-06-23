@@ -1,0 +1,73 @@
+namespace: neo4j
+
+db:
+  defines: runnable
+  metadata:
+    name: Neo4j Graph Database
+    description: Reusable Neo4j graph database component for applications that need a Bolt and HTTP graph database backend. Inherit this template for standalone deployments or compose it as a dependency for application stacks.
+    tags: graph,database,neo4j,component
+    website: https://neo4j.com/
+    publisher: monk.io
+    icon: https://dist.neo4j.com/wp-content/uploads/20210423072428/neo4j-logo-2020-1.svg
+  variables:
+    image-tag:
+      type: string
+      value: 5.26-community
+      description: Public Docker Hub neo4j image tag to run.
+    neo4j-auth:
+      type: string
+      env: NEO4J_AUTH
+      value: none
+      description: Neo4j authentication setting. Sensitive in secure inheriting templates; set to neo4j/${secret("neo4j-password")} there and provide the neo4j-password secret outside the base template.
+    db-port:
+      type: int
+      value: 7687
+      description: Bolt protocol port inside the Neo4j container.
+    admin-port:
+      type: int
+      value: 7474
+      description: Neo4j browser and HTTP API port inside the Neo4j container.
+    advertised-address:
+      type: string
+      env: NEO4J_server_default__advertised__address
+      value: localhost
+      description: Address Neo4j advertises to clients; inherit and override for cluster or public deployments.
+    page-cache-size:
+      type: string
+      env: NEO4J_server_memory_pagecache_size
+      value: 512M
+      description: Neo4j page cache size.
+    heap-initial-size:
+      type: string
+      env: NEO4J_server_memory_heap_initial__size
+      value: 512M
+      description: Initial JVM heap size for Neo4j.
+    heap-max-size:
+      type: string
+      env: NEO4J_server_memory_heap_max__size
+      value: 512M
+      description: Maximum JVM heap size for Neo4j.
+    volume-root:
+      type: string
+      value: <- `${volume-path}/neo4j-db`
+      description: Host volume root for durable Neo4j data, logs, imports, and plugins.
+  containers:
+    db:
+      image: neo4j
+      image-tag: <- $image-tag
+      paths:
+        - <- `${volume-root}/data:/data`
+        - <- `${volume-root}/logs:/logs`
+        - <- `${volume-root}/import:/import`
+        - <- `${volume-root}/plugins:/plugins`
+  services:
+    bolt:
+      description: Internal Bolt endpoint for Neo4j drivers.
+      container: db
+      port: <- $db-port
+      protocol: tcp
+    http:
+      description: Internal Neo4j browser and HTTP API endpoint.
+      container: db
+      port: <- $admin-port
+      protocol: tcp
