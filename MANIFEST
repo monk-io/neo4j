@@ -1,0 +1,5 @@
+REPO neo4j
+LOAD monk/neo4j/base.yaml
+LOAD monk/neo4j/stack.yaml
+LOAD monk/neo4j/local.yaml
+ENTRY neo4j/db-local

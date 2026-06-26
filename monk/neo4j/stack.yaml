@@ -1,0 +1,34 @@
+namespace: neo4j
+
+db-stack:
+  defines: runnable
+  inherits: neo4j/db
+  metadata:
+    name: Neo4j Secure Stack
+    description: Production-oriented standalone Neo4j deployment with durable storage and authentication read from the neo4j-password secret. It exposes only internal Monk services by default; add an authenticated ingress in an inheriting production template if public browser access is required.
+    tags: graph,database,neo4j,standalone,secure
+    website: https://neo4j.com/
+    publisher: monk.io
+  permitted-secrets:
+    neo4j-password: true
+  variables:
+    neo4j-auth:
+      type: string
+      env: NEO4J_AUTH
+      value: <- "neo4j/" secret("neo4j-password") concat
+      description: Sensitive Neo4j auth value. The neo4j-password secret must be set when inheriting or deploying this secure stack.
+    advertised-address:
+      type: string
+      env: NEO4J_server_default__advertised__address
+      value: neo4j
+      description: Address Neo4j advertises to clients in production deployments.
+    volume-root:
+      type: string
+      value: <- `${volume-path}/neo4j-stack`
+      description: Durable storage root for the secure standalone Neo4j stack.
+  checks:
+    readiness:
+      code: |
+        http-get-service("neo4j/db-stack", "http", "/") get-member("status") 200 eq?
+      period: 10
+      attempts: 30
