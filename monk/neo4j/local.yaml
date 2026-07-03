@@ -29,6 +29,7 @@ db-local:
       container: db
       port: <- $admin-port
       protocol: tcp
+      publish: true
       host-port: <- $admin-host-port
     bolt:
       description: Published local Bolt endpoint for Neo4j drivers.
