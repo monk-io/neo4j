@@ -138,7 +138,7 @@
     <logback.version>1.5.32</logback.version>
     <lucene.version>10.4.0</lucene.version>
     <lucene9.version>9.12.2</lucene9.version>
-    <lz4.version>1.11.0</lz4.version>
+    <lz4.version>1.11.1</lz4.version>
     <maven.build.timestamp.format>yyMMddHHmmssSSS</maven.build.timestamp.format>
     <maven.compiler.release>${vm.target.version}</maven.compiler.release>
     <metrics.version>4.2.38</metrics.version>
