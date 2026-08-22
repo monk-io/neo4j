@@ -22,10 +22,6 @@ db-stack:
       env: NEO4J_server_default__advertised__address
       value: neo4j
       description: Address Neo4j advertises to clients in production deployments.
-    volume-root:
-      type: string
-      value: <- `${volume-path}/neo4j-stack`
-      description: Durable storage root for the secure standalone Neo4j stack.
   checks:
     readiness:
       code: |

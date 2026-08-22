@@ -47,19 +47,28 @@ db:
       env: NEO4J_server_memory_heap_max__size
       value: 512M
       description: Maximum JVM heap size for Neo4j.
-    volume-root:
-      type: string
-      value: <- `${volume-path}/neo4j-db`
-      description: Host volume root for durable Neo4j data, logs, imports, and plugins.
   containers:
     db:
       image: neo4j
       image-tag: <- $image-tag
-      paths:
-        - <- `${volume-root}/data:/data`
-        - <- `${volume-root}/logs:/logs`
-        - <- `${volume-root}/import:/import`
-        - <- `${volume-root}/plugins:/plugins`
+      mounted-volumes:
+        neo4j-data:
+          path: /data
+        neo4j-logs:
+          path: /logs
+        neo4j-import:
+          path: /import
+        neo4j-plugins:
+          path: /plugins
+  volumes:
+    neo4j-data:
+      kind: local
+    neo4j-logs:
+      kind: local
+    neo4j-import:
+      kind: local
+    neo4j-plugins:
+      kind: local
   services:
     bolt:
       description: Internal Bolt endpoint for Neo4j drivers.

@@ -23,10 +23,6 @@ db-local:
       type: int
       value: 17687
       description: Host port published for the local Neo4j Bolt endpoint.
-    volume-root:
-      type: string
-      value: <- `${volume-path}/neo4j-local`
-      description: Durable storage root for the local verification flavor.
   services:
     http:
       description: Published local Neo4j browser and HTTP API endpoint.
@@ -40,7 +36,6 @@ db-local:
       container: db
       port: <- $db-port
       protocol: tcp
-      publish: true
       host-port: <- $bolt-host-port
   checks:
     readiness:
@@ -59,10 +54,6 @@ db-example:
     website: https://neo4j.com/
     publisher: monk.io
   variables:
-    volume-root:
-      type: string
-      value: <- `${volume-path}/neo4j-example`
-      description: Durable storage root for the dependency example flavor.
     admin-host-port:
       type: int
       value: 18474
